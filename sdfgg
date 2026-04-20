@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <title>Lanting Clicker</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #111;
+      color: #fff;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    header {
+      margin-top: 20px;
+      text-align: center;
+    }
+    .stats {
+      margin: 10px 0;
+    }
+    .circle-btn {
+      margin: 20px 0;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      border: none;
+      background: #222;
+      cursor: pointer;
+      font-size: 18px;
+      color: #fff;
+    }
+    .menu {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .menu button {
+      padding: 8px 14px;
+      border: none;
+      cursor: pointer;
+      border-radius: 4px;
+      background: #333;
+      color: #fff;
+    }
+    .panel {
+      background: #181818;
+      border-radius: 8px;
+      padding: 16px;
+      width: 320px;
+      max-width: 90vw;
+      margin-bottom: 20px;
+      display: none;
+    }
+    .panel h2 {
+      margin-top: 0;
+    }
+    .shop-item {
+      display: flex;
+      justify-content: space-between;
+      margin: 6px 0;
+    }
+    .close-btn {
+      margin-top: 10px;
+      padding: 6px 10px;
+      border: none;
+      background: #444;
+      color: #fff;
+      cursor: pointer;
+      border-radius: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Magister Lanting Clicker</h1>
+    <div>
+      <label>Kies je naam: <input id="playerName" type="text"></label>
+      <button id="confirmName">Bevestigen</button>
+    </div>
+    <div class="stats">
+      <span>Per seconde: <span id="perSecond">0</span></span> ·
+      <span>Per klik: <span id="perClick">1</span></span> ·
+      <span>Lantings: <span id="lantings">0</span></span>
+    </div>
+  </header>
+
+  <button class="circle-btn" id="clickBtn">Klik hier</button>
+
+  <div class="menu">
+    <button data-panel="shopPanel">Shop</button>
+    <button data-panel="gamblePanel">Gamble</button>
+    <button data-panel="skinsPanel">Skins</button>
+    <button data-panel="settingsPanel">Instellingen</button>
+    <button data-panel="leaderboardPanel">Leaderboard</button>
+  </div>
+
+  <!-- Leaderboard -->
+  <div class="panel" id="leaderboardPanel">
+    <h2>Leaderboard</h2>
+    <ol id="leaderboardList">
+      <li>#1 Jij ← 0</li>
+      <li>#2 ??? ???</li>
+      <li>#3 ??? ???</li>
+      <li>#4 ??? ???</li>
+      <li>#5 ??? ???</li>
+    </ol>
+    <button class="close-btn" data-close>Sluiten</button>
+  </div>
+
+  <!-- Shop -->
+  <div class="panel" id="shopPanel">
+    <h2>Shop</h2>
+    <p><span id="shopLantings">0</span> Lantings</p>
+    <div class="shop-item">
+      <span>Ontgrendelen Gamble knop</span>
+      <button data-cost="100" data-upgrade="gamble">100</button>
+    </div>
+    <div class="shop-item">
+      <span>Upgrades +1 per klik</span>
+      <button data-cost="30" data-upgrade="click">30</button>
+    </div>
+    <!-- Voeg hier meer items toe -->
+    <button class="close-btn" data-close>Sluiten</button>
+  </div>
+
+  <!-- Gamble -->
+  <div class="panel" id="gamblePanel">
+    <h2>Gamble</h2>
+    <p>Blackjack: <span id="blackjackStatus">Vergrendeld</span></p>
+    <p>Rolls: <span id="rollsStatus">Vergrendeld</span></p>
+    <button class="close-btn" data-close>Sluiten</button>
+  </div>
+
+  <!-- Skins -->
+  <div class="panel" id="skinsPanel">
+    <h2>Skins</h2>
+    <p>Skins geven een bonus op je klikken.</p>
+    <button class="close-btn" data-close>Sluiten</button>
+  </div>
+
+  <!-- Settings -->
+  <div class="panel" id="settingsPanel">
+    <h2>Settings</h2>
+    <p>Keybind Klik: <span id="keybindLabel">ENTER</span></p>
+    <button id="rebindKey">Klik om te herbinden</button>
+    <h3>Statistieken</h3>
+    <p>Speeltijd: <span id="playTime">0</span> s</p>
+    <p>Totaal Verdiend: <span id="totalEarned">0</span></p>
+    <p>Totaal Verloren: <span id="totalLost">0</span></p>
+    <p>Hoogste Ooit: <span id="highestEver">0</span></p>
+    <button class="close-btn" data-close>Sluiten</button>
+  </div>
+
+  <script>
+    let lantings = 0;
+    let perClick = 1;
+    let perSecond = 0;
+    let gambleUnlocked = false;
+    let keybind = 'Enter';
+    let playTime = 0;
+    let totalEarned = 0;
+    let highestEver = 0;
+
+    const lantingsEl = document.getElementById('lantings');
+    const perClickEl = document.getElementById('perClick');
+    const perSecondEl = document.getElementById('perSecond');
+    const shopLantingsEl = document.getElementById('shopLantings');
+    const clickBtn = document.getElementById('clickBtn');
+    const keybindLabel = document.getElementById('keybindLabel');
+    const blackjackStatus = document.getElementById('blackjackStatus');
+    const rollsStatus = document.getElementById('rollsStatus');
+    const playTimeEl = document.getElementById('playTime');
+    const totalEarnedEl = document.getElementById('totalEarned');
+    const highestEverEl = document.getElementById('highestEver');
+
+    function updateUI() {
+      lantingsEl.textContent = lantings;
+      shopLantingsEl.textContent = lantings;
+      perClickEl.textContent = perClick;
+      perSecondEl.textContent = perSecond;
+      totalEarnedEl.textContent = totalEarned;
+      highestEverEl.textContent = highestEver;
+      keybindLabel.textContent = keybind.toUpperCase();
+      blackjackStatus.textContent = gambleUnlocked ? 'Ontgrendeld' : 'Vergrendeld';
+      rollsStatus.textContent = gambleUnlocked ? 'Ontgrendeld' : 'Vergrendeld';
+    }
+
+    function addLantings(amount) {
+      lantings += amount;
+      totalEarned += amount;
+      if (lantings > highestEver) highestEver = lantings;
+      updateUI();
+    }
+
+    clickBtn.addEventListener('click', () => {
+      addLantings(perClick);
+    });
+
+    // Passive income
+    setInterval(() => {
+      if (perSecond > 0) {
+        addLantings(perSecond);
+      }
+      playTime++;
+      playTimeEl.textContent = playTime;
+    }, 1000);
+
+    // Menu panels
+    document.querySelectorAll('.menu button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-panel');
+        document.querySelectorAll('.panel').forEach(p => p.style.display = 'none');
+        document.getElementById(id).style.display = 'block';
+      });
+    });
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.closest('.panel').style.display = 'none';
+      });
+    });
+
+    // Shop logic
+    document.querySelectorAll('#shopPanel button[data-cost]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cost = parseInt(btn.getAttribute('data-cost'), 10);
+        const upgrade = btn.getAttribute('data-upgrade');
+        if (lantings >= cost) {
+          lantings -= cost;
+          if (upgrade === 'gamble') {
+            gambleUnlocked = true;
+          } else if (upgrade === 'click') {
+            perClick += 1;
+          }
+          updateUI();
+        } else {
+          alert('Niet genoeg Lantings!');
+        }
+      });
+    });
+
+    // Keybind rebinden
+    const rebindBtn = document.getElementById('rebindKey');
+    let waitingForKey = false;
+
+    rebindBtn.addEventListener('click', () => {
+      waitingForKey = true;
+      rebindBtn.textContent = 'Druk op een toets...';
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (waitingForKey) {
+        keybind = e.key;
+        waitingForKey = false;
+        rebindBtn.textContent = 'Klik om te herbinden';
+        updateUI();
+      } else if (e.key === keybind) {
+        addLantings(perClick);
+      }
+    });
+
+    updateUI();
+  </script>
+</body>
+</html>
